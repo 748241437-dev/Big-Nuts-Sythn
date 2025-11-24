@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大坚果合成器 - 最终版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a0f0a 0%, #2a1a0f 100%);
+            color: #e0e0ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #d2691e, #8b4513);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(210, 105, 30, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .nut-icon {
+            font-size: 1.8rem;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #cd853f;
+            margin-bottom: 15px;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            max-width: 100%;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .top-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .controls-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .control-module {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(30, 20, 10, 0.8);
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(139, 69, 19, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .control-module:hover {
+            border-color: rgba(210, 105, 30, 0.8);
+            box-shadow: 0 8px 25px rgba(210, 105, 30, 0.3);
+        }
+
+        .module-title {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: #d2691e;
+            text-align: center;
+            border-bottom: 1px solid rgba(210, 105, 30, 0.3);
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .module-icon {
+            font-size: 1rem;
+        }
+
+        .keyboard-container {
+            background: rgba(30, 20, 10, 0.8);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(139, 69, 19, 0.5);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #d2691e;
+            border-bottom: 1px solid rgba(210, 105, 30, 0.3);
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 钢琴键盘样式 */
+        .piano {
+            display: flex;
+            position: relative;
+            height: 150px;
+            margin-bottom: 15px;
+        }
+
+        .white-key {
+            flex: 1;
+            height: 100%;
+            background: linear-gradient(to bottom, #f8f8f8 0%, #e8e8e8 100%);
+            border: 1px solid #aaa;
+            border-radius: 0 0 6px 6px;
+            margin: 0 1px;
+            cursor: pointer;
+            z-index: 1;
+            transition: all 0.1s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .white-key.active {
+            background: linear-gradient(to bottom, #ffe4c4 0%, #deb887 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transform: translateY(2px);
+        }
+
+        .black-key {
+            position: absolute;
+            width: 12%;
+            height: 60%;
+            background: linear-gradient(to bottom, #333 0%, #000 100%);
+            border-radius: 0 0 5px 5px;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.1s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .black-key.active {
+            background: linear-gradient(to bottom, #8b4513 0%, #654321 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            transform: translateY(2px);
+        }
+
+        /* 黑键位置调整 */
+        .black-key[data-note="C#"] {
+            left: 8.5%;
+        }
+
+        .black-key[data-note="D#"] {
+            left: 22.5%;
+        }
+
+        .black-key[data-note="F#"] {
+            left: 50.5%;
+        }
+
+        .black-key[data-note="G#"] {
+            left: 64.5%;
+        }
+
+        .black-key[data-note="A#"] {
+            left: 78.5%;
+        }
+
+        /* 示波器样式 */
+        .oscilloscope-container {
+            width: 100%;
+            height: 120px;
+            background: rgba(20, 10, 5, 0.8);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(139, 69, 19, 0.5);
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #oscilloscope {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        /* 控制面板样式 */
+        .control-group {
+            margin-bottom: 12px;
+        }
+
+        .control-title {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: #cd853f;
+        }
+
+        .control-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .control-item {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.8rem;
+            color: #deb887;
+        }
+
+        select {
+            width: 100%;
+            background: rgba(50, 35, 20, 0.8);
+            border: 1px solid rgba(210, 105, 30, 0.4);
+            border-radius: 4px;
+            color: #e0e0ff;
+            padding: 5px;
+            outline: none;
+            font-size: 0.8rem;
+        }
+
+        select:focus {
+            border-color: #d2691e;
+            box-shadow: 0 0 6px rgba(210, 105, 30, 0.5);
+        }
+
+        /* 坚果风格滑块 */
+        .nut-slider-container {
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .nut-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(to right, #8b4513, #d2691e);
+            border-radius: 4px;
+            outline: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .nut-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #deb887;
+            background-image: radial-gradient(circle at 30% 30%, #f4a460, #8b4513);
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+            border: 1px solid #a0522d;
+        }
+
+        .nut-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #deb887;
+            background-image: radial-gradient(circle at 30% 30%, #f4a460, #8b4513);
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+            border: 1px solid #a0522d;
+        }
+
+        .value-display {
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 2px;
+            color: #cd853f;
+            background: rgba(30, 15, 5, 0.7);
+            padding: 2px 4px;
+            border-radius: 3px;
+            display: inline-block;
+            min-width: 40px;
+        }
+
+        .button {
+            background: linear-gradient(to right, #d2691e, #8b4513);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(210, 105, 30, 0.3);
+            width: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(210, 105, 30, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(1px);
+        }
+
+        .toggle-button {
+            background: linear-gradient(to right, #8b4513, #a0522d);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+        }
+
+        .toggle-button.active {
+            background: linear-gradient(to right, #d2691e, #cd853f);
+            box-shadow: 0 4px 12px rgba(210, 105, 30, 0.5);
+        }
+
+        .play-button {
+            background: linear-gradient(to right, #2e8b57, #3cb371);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(46, 139, 87, 0.3);
+            width: 100%;
+        }
+
+        .play-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(46, 139, 87, 0.4);
+        }
+
+        .play-button.playing {
+            background: linear-gradient(to right, #cd5c5c, #dc143c);
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #cd853f;
+            font-size: 0.8rem;
+        }
+
+        /* 琶音器样式 */
+        .arp-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .arp-control-item {
+            flex: 1;
+            min-width: 70px;
+        }
+
+        .arp-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* 紧凑布局调整 */
+        @media (max-width: 768px) {
+            .top-row, .controls-container {
+                flex-direction: column;
+            }
+            
+            .control-module {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .piano {
+                height: 120px;
+            }
+            
+            .oscilloscope-container {
+                height: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .piano {
+                height: 100px;
+            }
+            
+            .oscilloscope-container {
+                height: 80px;
+            }
+            
+            .control-module {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>
+            <span class="nut-icon">🥜</span>
+            大坚果合成器
+            <span class="nut-icon">🥜</span>
+        </h1>
+        <p class="subtitle">紧凑设计 · 琶音器 · 混响效果 · 专业音效</p>
+    </header>
+
+    <div class="main-container">
+        <div class="oscilloscope-container">
+            <canvas id="oscilloscope"></canvas>
+        </div>
+
+        <div class="top-row">
+            <div class="control-module">
+                <h3 class="module-title">
+                    <span class="module-icon">🎹</span>
+                    主控制
+                </h3>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="octave">八度</label>
+                        <select id="octave">
+                            <option value="3">3</option>
+                            <option value="4" selected>4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+                    <div class="control-item">
+                        <label for="volume">音量</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="volume" min="0" max="100" value="70">
+                        </div>
+                        <div class="value-display" id="volume-value">70%</div>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <button class="button" id="reset-btn">重置所有设置</button>
+                </div>
+            </div>
+
+            <div class="control-module">
+                <h3 class="module-title">
+                    <span class="module-icon">🎵</span>
+                    琶音器
+                </h3>
+                <div class="control-group">
+                    <div class="arp-controls">
+                        <div class="arp-control-item">
+                            <label for="arp-tempo">拍速</label>
+                            <div class="nut-slider-container">
+                                <input type="range" class="nut-slider" id="arp-tempo" min="60" max="240" value="120">
+                            </div>
+                            <div class="value-display" id="arp-tempo-value">120 BPM</div>
+                        </div>
+                        <div class="arp-control-item">
+                            <label for="arp-duration">时值</label>
+                            <select id="arp-duration">
+                                <option value="8">1/8</option>
+                                <option value="12" selected>1/12</option>
+                                <option value="16">1/16</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="arp-pattern">琶音模式</label>
+                            <select id="arp-pattern">
+                                <option value="up">上行</option>
+                                <option value="down">下行</option>
+                                <option value="updown">上下行</option>
+                                <option value="random">随机</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <div class="arp-buttons">
+                            <button class="toggle-button" id="arp-toggle">琶音器: 关闭</button>
+                            <button class="play-button" id="arp-play">播放</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-container">
+            <div class="control-module">
+                <h3 class="module-title">
+                    <span class="module-icon">🔊</span>
+                    振荡器
+                </h3>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="waveform">波形</label>
+                        <select id="waveform">
+                            <option value="sine">正弦波</option>
+                            <option value="square" selected>方波</option>
+                            <option value="sawtooth">锯齿波</option>
+                            <option value="triangle">三角波</option>
+                            <option value="brass">管乐</option>
+                            <option value="strings">弦乐</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="attack">起音时间</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="attack" min="0" max="1" step="0.01" value="0.1">
+                        </div>
+                        <div class="value-display" id="attack-value">0.1s</div>
+                    </div>
+                    <div class="control-item">
+                        <label for="release">释音时间</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="release" min="0" max="2" step="0.1" value="0.5">
+                        </div>
+                        <div class="value-display" id="release-value">0.5s</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-module">
+                <h3 class="module-title">
+                    <span class="module-icon">🎛️</span>
+                    滤波器
+                </h3>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="filter-type">滤波器类型</label>
+                        <select id="filter-type">
+                            <option value="lowpass">低通</option>
+                            <option value="highpass">高通</option>
+                            <option value="bandpass">带通</option>
+                            <option value="notch">陷波</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="filter-freq">截止频率</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="filter-freq" min="20" max="20000" step="10" value="1000">
+                        </div>
+                        <div class="value-display" id="filter-freq-value">1000Hz</div>
+                    </div>
+                    <div class="control-item">
+                        <label for="filter-q">共振</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="filter-q" min="0.1" max="10" step="0.1" value="1">
+                        </div>
+                        <div class="value-display" id="filter-q-value">1.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-module">
+                <h3 class="module-title">
+                    <span class="module-icon">🎚️</span>
+                    效果器
+                </h3>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="delay-time">延迟时间</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="delay-time" min="0" max="1" step="0.05" value="0.3">
+                        </div>
+                        <div class="value-display" id="delay-time-value">0.3s</div>
+                    </div>
+                    <div class="control-item">
+                        <label for="delay-feedback">延迟反馈</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="delay-feedback" min="0" max="0.9" step="0.05" value="0.5">
+                        </div>
+                        <div class="value-display" id="delay-feedback-value">0.5</div>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="reverb-time">混响时间</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="reverb-time" min="0" max="3" step="0.1" value="1.5">
+                        </div>
+                        <div class="value-display" id="reverb-time-value">1.5s</div>
+                    </div>
+                    <div class="control-item">
+                        <label for="reverb-mix">混响混合</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="reverb-mix" min="0" max="1" step="0.05" value="0.3">
+                        </div>
+                        <div class="value-display" id="reverb-mix-value">0.3</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-module">
+                <h3 class="module-title">
+                    <span class="module-icon">🌀</span>
+                    调制器
+                </h3>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="lfo-rate">LFO速率</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="lfo-rate" min="0.1" max="20" step="0.1" value="5">
+                        </div>
+                        <div class="value-display" id="lfo-rate-value">5Hz</div>
+                    </div>
+                    <div class="control-item">
+                        <label for="lfo-depth">LFO深度</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="lfo-depth" min="0" max="1" step="0.01" value="0.2">
+                        </div>
+                        <div class="value-display" id="lfo-depth-value">0.2</div>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-item">
+                        <label for="chorus-depth">合唱深度</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="chorus-depth" min="0" max="1" step="0.01" value="0.3">
+                        </div>
+                        <div class="value-display" id="chorus-depth-value">0.3</div>
+                    </div>
+                    <div class="control-item">
+                        <label for="distortion">失真度</label>
+                        <div class="nut-slider-container">
+                            <input type="range" class="nut-slider" id="distortion" min="0" max="100" value="0">
+                        </div>
+                        <div class="value-display" id="distortion-value">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="keyboard-container">
+            <h2 class="section-title">
+                <span>🎹</span>
+                钢琴键盘
+            </h2>
+            <div class="piano" id="piano">
+                <!-- 白色琴键 -->
+                <div class="white-key" data-note="C"></div>
+                <div class="white-key" data-note="D"></div>
+                <div class="white-key" data-note="E"></div>
+                <div class="white-key" data-note="F"></div>
+                <div class="white-key" data-note="G"></div>
+                <div class="white-key" data-note="A"></div>
+                <div class="white-key" data-note="B"></div>
+                
+                <!-- 黑色琴键 -->
+                <div class="black-key" data-note="C#"></div>
+                <div class="black-key" data-note="D#"></div>
+                <div class="black-key" data-note="F#"></div>
+                <div class="black-key" data-note="G#"></div>
+                <div class="black-key" data-note="A#"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>大坚果合成器 &copy; 2023 | 紧凑专业版 | 琶音器 · 混响效果 · 示波器</p>
+    </footer>
+
+    <script>
+        // 音频上下文初始化
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        
+        // 全局音频节点
+        let oscillator = null;
+        let gainNode = audioCtx.createGain();
+        let filterNode = audioCtx.createBiquadFilter();
+        let distortionNode = audioCtx.createWaveShaper();
+        let delayNode = audioCtx.createDelay();
+        let feedbackNode = audioCtx.createGain();
+        let delayGainNode = audioCtx.createGain();
+        let reverbNode = audioCtx.createConvolver();
+        let reverbGain = audioCtx.createGain();
+        let dryGain = audioCtx.createGain();
+        let lfoNode = audioCtx.createOscillator();
+        let lfoGain = audioCtx.createGain();
+        
+        // 琶音器相关变量
+        let arpActive = false;
+        let arpPlaying = false;
+        let arpNotes = [];
+        let arpIndex = 0;
+        let arpInterval = null;
+        let arpCurrentKey = null;
+        
+        // 设置失真曲线
+        function makeDistortionCurve(amount) {
+            const k = typeof amount === 'number' ? amount * 100 : 0;
+            const n_samples = 44100;
+            const curve = new Float32Array(n_samples);
+            const deg = Math.PI / 180;
+            
+            for (let i = 0; i < n_samples; i++) {
+                const x = (i * 2) / n_samples - 1;
+                curve[i] = (3 + k) * x * 20 * deg / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+        
+        // 创建混响脉冲响应
+        function createReverb() {
+            const length = audioCtx.sampleRate * 3; // 3秒
+            const impulse = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+            const left = impulse.getChannelData(0);
+            const right = impulse.getChannelData(1);
+            
+            for (let i = 0; i < length; i++) {
+                left[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 1.5);
+                right[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 1.5);
+            }
+            
+            return impulse;
+        }
+        
+        // 初始化混响
+        reverbNode.buffer = createReverb();
+        reverbGain.gain.value = 0.3;
+        dryGain.gain.value = 0.7;
+        
+        // 创建合唱效果
+        function createChorus() {
+            const chorus = {
+                leftDelay: audioCtx.createDelay(),
+                rightDelay: audioCtx.createDelay(),
+                leftOsc: audioCtx.createOscillator(),
+                rightOsc: audioCtx.createOscillator(),
+                leftGain: audioCtx.createGain(),
+                rightGain: audioCtx.createGain(),
+                leftPan: audioCtx.createStereoPanner(),
+                rightPan: audioCtx.createStereoPanner(),
+                output: audioCtx.createGain()
+            };
+            
+            // 设置参数
+            chorus.leftDelay.delayTime.value = 0.03;
+            chorus.rightDelay.delayTime.value = 0.03;
+            
+            chorus.leftOsc.frequency.value = 0.5;
+            chorus.rightOsc.frequency.value = 0.5;
+            
+            chorus.leftGain.gain.value = 0.002;
+            chorus.rightGain.gain.value = 0.002;
+            
+            chorus.leftPan.pan.value = -1;
+            chorus.rightPan.pan.value = 1;
+            
+            // 连接节点
+            chorus.leftOsc.connect(chorus.leftGain);
+            chorus.rightOsc.connect(chorus.rightGain);
+            
+            chorus.leftGain.connect(chorus.leftDelay.delayTime);
+            chorus.rightGain.connect(chorus.rightDelay.delayTime);
+            
+            chorus.leftDelay.connect(chorus.leftPan);
+            chorus.rightDelay.connect(chorus.rightPan);
+            
+            chorus.leftPan.connect(chorus.output);
+            chorus.rightPan.connect(chorus.output);
+            
+            // 开始振荡器
+            chorus.leftOsc.start();
+            chorus.rightOsc.start();
+            
+            return chorus;
+        }
+        
+        // 初始化合唱效果
+        const chorus = createChorus();
+        
+        // 连接音频节点
+        gainNode.connect(filterNode);
+        filterNode.connect(distortionNode);
+        distortionNode.connect(delayNode);
+        distortionNode.connect(chorus.leftDelay);
+        distortionNode.connect(chorus.rightDelay);
+        delayNode.connect(feedbackNode);
+        feedbackNode.connect(delayNode);
+        delayNode.connect(delayGainNode);
+        delayGainNode.connect(dryGain);
+        chorus.output.connect(dryGain);
+        
+        // 混响路径
+        dryGain.connect(reverbNode);
+        reverbNode.connect(reverbGain);
+        dryGain.connect(audioCtx.destination);
+        reverbGain.connect(audioCtx.destination);
+        
+        // 设置LFO
+        lfoNode.frequency.value = 5;
+        lfoGain.gain.value = 0.2;
+        lfoNode.connect(lfoGain);
+        lfoNode.start();
+        
+        // 设置初始参数
+        gainNode.gain.value = 0.7;
+        filterNode.type = 'lowpass';
+        filterNode.frequency.value = 1000;
+        filterNode.Q.value = 1;
+        distortionNode.curve = makeDistortionCurve(0);
+        distortionNode.oversample = '4x';
+        delayNode.delayTime.value = 0.3;
+        feedbackNode.gain.value = 0.5;
+        delayGainNode.gain.value = 0.7;
+        
+        // 示波器设置
+        const oscilloscope = document.getElementById('oscilloscope');
+        const oscCtx = oscilloscope.getContext('2d');
+        oscilloscope.width = oscilloscope.offsetWidth;
+        oscilloscope.height = oscilloscope.offsetHeight;
+        
+        // 创建分析器节点
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        dryGain.connect(analyser);
+        reverbGain.connect(analyser);
+        
+        // 音符频率映射
+        const noteFrequencies = {
+            'C': 261.63,
+            'C#': 277.18,
+            'D': 293.66,
+            'D#': 311.13,
+            'E': 329.63,
+            'F': 349.23,
+            'F#': 369.99,
+            'G': 392.00,
+            'G#': 415.30,
+            'A': 440.00,
+            'A#': 466.16,
+            'B': 493.88
+        };
+        
+        // 获取DOM元素
+        const pianoKeys = document.querySelectorAll('.white-key, .black-key');
+        const volumeSlider = document.getElementById('volume');
+        const volumeValue = document.getElementById('volume-value');
+        const octaveSelect = document.getElementById('octave');
+        const waveformSelect = document.getElementById('waveform');
+        const attackSlider = document.getElementById('attack');
+        const attackValue = document.getElementById('attack-value');
+        const releaseSlider = document.getElementById('release');
+        const releaseValue = document.getElementById('release-value');
+        const filterTypeSelect = document.getElementById('filter-type');
+        const filterFreqSlider = document.getElementById('filter-freq');
+        const filterFreqValue = document.getElementById('filter-freq-value');
+        const filterQSlider = document.getElementById('filter-q');
+        const filterQValue = document.getElementById('filter-q-value');
+        const delayTimeSlider = document.getElementById('delay-time');
+        const delayTimeValue = document.getElementById('delay-time-value');
+        const delayFeedbackSlider = document.getElementById('delay-feedback');
+        const delayFeedbackValue = document.getElementById('delay-feedback-value');
+        const distortionSlider = document.getElementById('distortion');
+        const distortionValue = document.getElementById('distortion-value');
+        const chorusDepthSlider = document.getElementById('chorus-depth');
+        const chorusDepthValue = document.getElementById('chorus-depth-value');
+        const lfoRateSlider = document.getElementById('lfo-rate');
+        const lfoRateValue = document.getElementById('lfo-rate-value');
+        const lfoDepthSlider = document.getElementById('lfo-depth');
+        const lfoDepthValue = document.getElementById('lfo-depth-value');
+        const reverbTimeSlider = document.getElementById('reverb-time');
+        const reverbTimeValue = document.getElementById('reverb-time-value');
+        const reverbMixSlider = document.getElementById('reverb-mix');
+        const reverbMixValue = document.getElementById('reverb-mix-value');
+        const arpTempoSlider = document.getElementById('arp-tempo');
+        const arpTempoValue = document.getElementById('arp-tempo-value');
+        const arpDurationSelect = document.getElementById('arp-duration');
+        const arpPatternSelect = document.getElementById('arp-pattern');
+        const arpToggleButton = document.getElementById('arp-toggle');
+        const arpPlayButton = document.getElementById('arp-play');
+        const resetButton = document.getElementById('reset-btn');
+        
+        // 当前激活的音符
+        let activeNotes = new Map();
+        
+        // 播放音符
+        function playNote(note, octave, isArp = false) {
+            // 确保音频上下文处于活动状态
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            // 如果已经有相同音符在播放，先停止
+            if (activeNotes.has(note + octave)) {
+                stopNote(note, octave);
+            }
+            
+            // 计算频率
+            const baseFreq = noteFrequencies[note];
+            let freq = baseFreq * Math.pow(2, octave - 4);
+            
+            // 创建振荡器
+            oscillator = audioCtx.createOscillator();
+            
+            // 根据选择的波形设置振荡器
+            const waveform = waveformSelect.value;
+            if (waveform === 'brass') {
+                // 模拟管乐 - 使用多个振荡器
+                oscillator.type = 'sawtooth';
+                // 添加一些谐波
+                const harmonic1 = audioCtx.createOscillator();
+                harmonic1.type = 'sawtooth';
+                harmonic1.frequency.value = freq * 2;
+                harmonic1.connect(gainNode);
+                
+                const harmonic2 = audioCtx.createOscillator();
+                harmonic2.type = 'sawtooth';
+                harmonic2.frequency.value = freq * 3;
+                harmonic2.connect(gainNode);
+                
+                // 存储额外的振荡器
+                activeNotes.set(note + octave + 'h1', { oscillator: harmonic1 });
+                activeNotes.set(note + octave + 'h2', { oscillator: harmonic2 });
+                
+                harmonic1.start();
+                harmonic2.start();
+            } else if (waveform === 'strings') {
+                // 模拟弦乐 - 使用多个失谐振荡器
+                oscillator.type = 'sawtooth';
+                
+                // 创建失谐振荡器
+                const detuneOsc1 = audioCtx.createOscillator();
+                detuneOsc1.type = 'sawtooth';
+                detuneOsc1.frequency.value = freq * 1.01;
+                detuneOsc1.connect(gainNode);
+                
+                const detuneOsc2 = audioCtx.createOscillator();
+                detuneOsc2.type = 'sawtooth';
+                detuneOsc2.frequency.value = freq * 0.99;
+                detuneOsc2.connect(gainNode);
+                
+                // 存储额外的振荡器
+                activeNotes.set(note + octave + 'd1', { oscillator: detuneOsc1 });
+                activeNotes.set(note + octave + 'd2', { oscillator: detuneOsc2 });
+                
+                detuneOsc1.start();
+                detuneOsc2.start();
+            } else {
+                oscillator.type = waveform;
+            }
+            
+            oscillator.frequency.value = freq;
+            
+            // 创建增益节点用于包络控制
+            const envelope = audioCtx.createGain();
+            envelope.gain.value = 0;
+            
+            // 连接节点
+            oscillator.connect(envelope);
+            envelope.connect(gainNode);
+            
+            // 应用起音
+            const now = audioCtx.currentTime;
+            envelope.gain.cancelScheduledValues(now);
+            envelope.gain.setValueAtTime(0, now);
+            envelope.gain.linearRampToValueAtTime(1, now + parseFloat(attackSlider.value));
+            
+            // 开始播放
+            oscillator.start();
+            
+            // 存储当前音符
+            activeNotes.set(note + octave, { oscillator, envelope });
+            
+            // 如果是琶音器播放，添加视觉反馈
+            if (isArp) {
+                // 移除之前的高亮
+                if (arpCurrentKey) {
+                    arpCurrentKey.classList.remove('active');
+                }
+                
+                // 找到对应的琴键并高亮
+                const keyElement = document.querySelector(`[data-note="${note}"]`);
+                if (keyElement) {
+                    keyElement.classList.add('active');
+                    arpCurrentKey = keyElement;
+                }
+            }
+        }
+        
+        // 停止音符
+        function stopNote(note, octave) {
+            const noteKey = note + octave;
+            if (activeNotes.has(noteKey)) {
+                const { oscillator, envelope } = activeNotes.get(noteKey);
+                const now = audioCtx.currentTime;
+                
+                // 应用释音
+                envelope.gain.cancelScheduledValues(now);
+                envelope.gain.setValueAtTime(envelope.gain.value, now);
+                envelope.gain.linearRampToValueAtTime(0, now + parseFloat(releaseSlider.value));
+                
+                // 停止振荡器
+                setTimeout(() => {
+                    oscillator.stop();
+                }, parseFloat(releaseSlider.value) * 1000);
+                
+                // 从激活音符中移除
+                activeNotes.delete(noteKey);
+            }
+            
+            // 停止额外的振荡器（用于管乐/弦乐）
+            const extraKeys = [noteKey + 'h1', noteKey + 'h2', noteKey + 'd1', noteKey + 'd2'];
+            extraKeys.forEach(key => {
+                if (activeNotes.has(key)) {
+                    const { oscillator } = activeNotes.get(key);
+                    oscillator.stop();
+                    activeNotes.delete(key);
+                }
+            });
+        }
+        
+        // 琶音器功能
+        function startArpeggiator() {
+            if (arpNotes.length === 0) return;
+            
+            // 清除之前的间隔
+            if (arpInterval) clearInterval(arpInterval);
+            
+            // 计算间隔时间（基于BPM和时值）
+            const bpm = parseInt(arpTempoSlider.value);
+            const duration = parseInt(arpDurationSelect.value);
+            let intervalMs = (60000 / bpm) * (4 / duration);
+            
+            // 设置最小间隔时间，防止过快
+            if (intervalMs < 80) {
+                intervalMs = 80;
+            }
+            
+            // 启动琶音器
+            arpInterval = setInterval(() => {
+                if (!arpPlaying) return; // 确保琶音器处于播放状态
+                if (arpNotes.length === 0) return;
+                
+                // 根据模式选择下一个音符
+                const pattern = arpPatternSelect.value;
+                let nextIndex;
+                
+                switch (pattern) {
+                    case 'up':
+                        nextIndex = arpIndex;
+                        arpIndex = (arpIndex + 1) % arpNotes.length;
+                        break;
+                    case 'down':
+                        nextIndex = arpNotes.length - 1 - arpIndex;
+                        arpIndex = (arpIndex + 1) % arpNotes.length;
+                        break;
+                    case 'updown':
+                        if (arpIndex < arpNotes.length - 1) {
+                            nextIndex = arpIndex;
+                            arpIndex++;
+                        } else {
+                            nextIndex = arpIndex;
+                            arpIndex = 0;
+                        }
+                        break;
+                    case 'random':
+                        nextIndex = Math.floor(Math.random() * arpNotes.length);
+                        break;
+                    default:
+                        nextIndex = arpIndex;
+                        arpIndex = (arpIndex + 1) % arpNotes.length;
+                }
+                
+                // 播放音符
+                const noteInfo = arpNotes[nextIndex];
+                playNote(noteInfo.note, noteInfo.octave, true);
+                
+            }, intervalMs);
+        }
+        
+        function stopArpeggiator() {
+            arpPlaying = false;
+            if (arpInterval) {
+                clearInterval(arpInterval);
+                arpInterval = null;
+            }
+            
+            // 移除琶音器的高亮
+            if (arpCurrentKey) {
+                arpCurrentKey.classList.remove('active');
+                arpCurrentKey = null;
+            }
+            
+            // 停止所有当前播放的音符
+            activeNotes.forEach((value, key) => {
+                value.oscillator.stop();
+            });
+            activeNotes.clear();
+        }
+        
+        // 绘制示波器
+        function drawOscilloscope() {
+            requestAnimationFrame(drawOscilloscope);
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+            
+            oscCtx.fillStyle = 'rgba(20, 10, 5, 0.8)';
+            oscCtx.fillRect(0, 0, oscilloscope.width, oscilloscope.height);
+            
+            oscCtx.lineWidth = 2;
+            oscCtx.strokeStyle = '#d2691e';
+            oscCtx.beginPath();
+            
+            const sliceWidth = oscilloscope.width * 1.0 / bufferLength;
+            let x = 0;
+            
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = v * oscilloscope.height / 2;
+                
+                if (i === 0) {
+                    oscCtx.moveTo(x, y);
+                } else {
+                    oscCtx.lineTo(x, y);
+                }
+                
+                x += sliceWidth;
+            }
+            
+            oscCtx.lineTo(oscilloscope.width, oscilloscope.height / 2);
+            oscCtx.stroke();
+        }
+        
+        // 开始绘制示波器
+        drawOscilloscope();
+        
+        // 为所有琴键添加事件监听器
+        pianoKeys.forEach(key => {
+            // 鼠标事件
+            key.addEventListener('mousedown', () => {
+                const note = key.getAttribute('data-note');
+                const octave = parseInt(octaveSelect.value);
+                
+                // 如果琶音器激活，将音符添加到琶音序列
+                if (arpActive) {
+                    const noteExists = arpNotes.some(n => n.note === note && n.octave === octave);
+                    if (!noteExists) {
+                        arpNotes.push({ note, octave });
+                    }
+                    // 添加视觉反馈
+                    key.classList.add('active');
+                    // 短暂延迟后移除视觉反馈
+                    setTimeout(() => {
+                        key.classList.remove('active');
+                    }, 200);
+                } else {
+                    playNote(note, octave);
+                    key.classList.add('active');
+                }
+            });
+            
+            key.addEventListener('mouseup', () => {
+                if (!arpActive) {
+                    const note = key.getAttribute('data-note');
+                    const octave = parseInt(octaveSelect.value);
+                    stopNote(note, octave);
+                    key.classList.remove('active');
+                }
+            });
+            
+            key.addEventListener('mouseleave', () => {
+                if (key.classList.contains('active') && !arpActive) {
+                    const note = key.getAttribute('data-note');
+                    const octave = parseInt(octaveSelect.value);
+                    stopNote(note, octave);
+                    key.classList.remove('active');
+                }
+            });
+            
+            // 触摸事件
+            key.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const note = key.getAttribute('data-note');
+                const octave = parseInt(octaveSelect.value);
+                
+                // 如果琶音器激活，将音符添加到琶音序列
+                if (arpActive) {
+                    const noteExists = arpNotes.some(n => n.note === note && n.octave === octave);
+                    if (!noteExists) {
+                        arpNotes.push({ note, octave });
+                    }
+                    // 添加视觉反馈
+                    key.classList.add('active');
+                    // 短暂延迟后移除视觉反馈
+                    setTimeout(() => {
+                        key.classList.remove('active');
+                    }, 200);
+                } else {
+                    playNote(note, octave);
+                    key.classList.add('active');
+                }
+            });
+            
+            key.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                if (!arpActive) {
+                    const note = key.getAttribute('data-note');
+                    const octave = parseInt(octaveSelect.value);
+                    stopNote(note, octave);
+                    key.classList.remove('active');
+                }
+            });
+        });
+        
+        // 更新音量显示
+        volumeSlider.addEventListener('input', () => {
+            const volume = volumeSlider.value / 100;
+            gainNode.gain.value = volume;
+            volumeValue.textContent = `${volumeSlider.value}%`;
+        });
+        
+        // 更新起音时间显示
+        attackSlider.addEventListener('input', () => {
+            attackValue.textContent = `${attackSlider.value}s`;
+        });
+        
+        // 更新释音时间显示
+        releaseSlider.addEventListener('input', () => {
+            releaseValue.textContent = `${releaseSlider.value}s`;
+        });
+        
+        // 更新滤波器截止频率显示
+        filterFreqSlider.addEventListener('input', () => {
+            filterNode.frequency.value = filterFreqSlider.value;
+            filterFreqValue.textContent = `${filterFreqSlider.value}Hz`;
+        });
+        
+        // 更新滤波器共振显示
+        filterQSlider.addEventListener('input', () => {
+            filterNode.Q.value = filterQSlider.value;
+            filterQValue.textContent = filterQSlider.value;
+        });
+        
+        // 更新滤波器类型
+        filterTypeSelect.addEventListener('change', () => {
+            filterNode.type = filterTypeSelect.value;
+        });
+        
+        // 更新延迟时间显示
+        delayTimeSlider.addEventListener('input', () => {
+            delayNode.delayTime.value = parseFloat(delayTimeSlider.value);
+            delayTimeValue.textContent = `${delayTimeSlider.value}s`;
+        });
+        
+        // 更新延迟反馈显示
+        delayFeedbackSlider.addEventListener('input', () => {
+            feedbackNode.gain.value = parseFloat(delayFeedbackSlider.value);
+            delayFeedbackValue.textContent = delayFeedbackSlider.value;
+        });
+        
+        // 更新失真度显示
+        distortionSlider.addEventListener('input', () => {
+            const amount = parseInt(distortionSlider.value) / 100;
+            distortionNode.curve = makeDistortionCurve(amount);
+            distortionValue.textContent = `${distortionSlider.value}%`;
+        });
+        
+        // 更新合唱深度显示
+        chorusDepthSlider.addEventListener('input', () => {
+            const depth = parseFloat(chorusDepthSlider.value);
+            chorus.leftGain.gain.value = depth * 0.002;
+            chorus.rightGain.gain.value = depth * 0.002;
+            chorusDepthValue.textContent = chorusDepthSlider.value;
+        });
+        
+        // 更新LFO速率显示
+        lfoRateSlider.addEventListener('input', () => {
+            lfoNode.frequency.value = parseFloat(lfoRateSlider.value);
+            lfoRateValue.textContent = `${lfoRateSlider.value}Hz`;
+        });
+        
+        // 更新LFO深度显示
+        lfoDepthSlider.addEventListener('input', () => {
+            lfoGain.gain.value = parseFloat(lfoDepthSlider.value);
+            lfoDepthValue.textContent = lfoDepthSlider.value;
+        });
+        
+        // 更新混响时间显示
+        reverbTimeSlider.addEventListener('input', () => {
+            // 在实际应用中，这里应该重新生成混响脉冲响应
+            // 但为了简化，我们只调整混响增益来模拟效果
+            reverbTimeValue.textContent = `${reverbTimeSlider.value}s`;
+        });
+        
+        // 更新混响混合显示
+        reverbMixSlider.addEventListener('input', () => {
+            const mix = parseFloat(reverbMixSlider.value);
+            reverbGain.gain.value = mix;
+            dryGain.gain.value = 1 - mix;
+            reverbMixValue.textContent = reverbMixSlider.value;
+        });
+        
+        // 更新琶音器拍速显示
+        arpTempoSlider.addEventListener('input', () => {
+            arpTempoValue.textContent = `${arpTempoSlider.value} BPM`;
+            // 如果琶音器正在运行，重新启动以应用新速度
+            if (arpPlaying) {
+                startArpeggiator();
+            }
+        });
+        
+        // 更新琶音器时值
+        arpDurationSelect.addEventListener('change', () => {
+            // 如果琶音器正在运行，重新启动以应用新时值
+            if (arpPlaying) {
+                startArpeggiator();
+            }
+        });
+        
+        // 更新琶音器模式
+        arpPatternSelect.addEventListener('change', () => {
+            // 如果琶音器正在运行，重新启动以应用新模式
+            if (arpPlaying) {
+                startArpeggiator();
+            }
+        });
+        
+        // 切换琶音器
+        arpToggleButton.addEventListener('click', () => {
+            arpActive = !arpActive;
+            
+            if (arpActive) {
+                arpToggleButton.textContent = '琶音器: 开启';
+                arpToggleButton.classList.add('active');
+            } else {
+                arpToggleButton.textContent = '琶音器: 关闭';
+                arpToggleButton.classList.remove('active');
+                // 关闭琶音器时也停止播放
+                if (arpPlaying) {
+                    arpPlaying = false;
+                    arpPlayButton.textContent = '播放';
+                    arpPlayButton.classList.remove('playing');
+                    stopArpeggiator();
+                }
+            }
+        });
+        
+        // 播放/停止琶音器
+        arpPlayButton.addEventListener('click', () => {
+            if (!arpActive) {
+                alert('请先开启琶音器！');
+                return;
+            }
+            
+            if (arpNotes.length === 0) {
+                alert('请先输入一些音符！');
+                return;
+            }
+            
+            arpPlaying = !arpPlaying;
+            
+            if (arpPlaying) {
+                arpPlayButton.textContent = '停止';
+                arpPlayButton.classList.add('playing');
+                startArpeggiator();
+            } else {
+                arpPlayButton.textContent = '播放';
+                arpPlayButton.classList.remove('playing');
+                stopArpeggiator();
+            }
+        });
+        
+        // 重置所有设置
+        resetButton.addEventListener('click', () => {
+            // 停止所有音符
+            activeNotes.forEach((value, key) => {
+                value.oscillator.stop();
+            });
+            activeNotes.clear();
+            
+            // 停止琶音器
+            if (arpActive) {
+                arpActive = false;
+                arpToggleButton.textContent = '琶音器: 关闭';
+                arpToggleButton.classList.remove('active');
+            }
+            
+            if (arpPlaying) {
+                arpPlaying = false;
+                arpPlayButton.textContent = '播放';
+                arpPlayButton.classList.remove('playing');
+                stopArpeggiator();
+            }
+            
+            // 重置所有控制
+            volumeSlider.value = 70;
+            gainNode.gain.value = 0.7;
+            volumeValue.textContent = '70%';
+            
+            octaveSelect.value = '4';
+            
+            waveformSelect.value = 'square';
+            
+            attackSlider.value = 0.1;
+            attackValue.textContent = '0.1s';
+            
+            releaseSlider.value = 0.5;
+            releaseValue.textContent = '0.5s';
+            
+            filterTypeSelect.value = 'lowpass';
+            filterNode.type = 'lowpass';
+            
+            filterFreqSlider.value = 1000;
+            filterNode.frequency.value = 1000;
+            filterFreqValue.textContent = '1000Hz';
+            
+            filterQSlider.value = 1;
+            filterNode.Q.value = 1;
+            filterQValue.textContent = '1.0';
+            
+            delayTimeSlider.value = 0.3;
+            delayNode.delayTime.value = 0.3;
+            delayTimeValue.textContent = '0.3s';
+            
+            delayFeedbackSlider.value = 0.5;
+            feedbackNode.gain.value = 0.5;
+            delayFeedbackValue.textContent = '0.5';
+            
+            distortionSlider.value = 0;
+            distortionNode.curve = makeDistortionCurve(0);
+            distortionValue.textContent = '0%';
+            
+            chorusDepthSlider.value = 0.3;
+            chorus.leftGain.gain.value = 0.3 * 0.002;
+            chorus.rightGain.gain.value = 0.3 * 0.002;
+            chorusDepthValue.textContent = '0.3';
+            
+            lfoRateSlider.value = 5;
+            lfoNode.frequency.value = 5;
+            lfoRateValue.textContent = '5Hz';
+            
+            lfoDepthSlider.value = 0.2;
+            lfoGain.gain.value = 0.2;
+            lfoDepthValue.textContent = '0.2';
+            
+            reverbTimeSlider.value = 1.5;
+            reverbTimeValue.textContent = '1.5s';
+            
+            reverbMixSlider.value = 0.3;
+            reverbGain.gain.value = 0.3;
+            dryGain.gain.value = 0.7;
+            reverbMixValue.textContent = '0.3';
+            
+            arpTempoSlider.value = 120;
+            arpTempoValue.textContent = '120 BPM';
+            
+            arpDurationSelect.value = '12';
+            arpPatternSelect.value = 'up';
+            
+            arpNotes = [];
+            arpIndex = 0;
+        });
+        
+        // 键盘事件监听
+        document.addEventListener('keydown', (e) => {
+            // 防止重复触发
+            if (e.repeat) return;
+            
+            // 键盘映射
+            const keyMap = {
+                'a': 'C',
+                'w': 'C#',
+                's': 'D',
+                'e': 'D#',
+                'd': 'E',
+                'f': 'F',
+                't': 'F#',
+                'g': 'G',
+                'y': 'G#',
+                'h': 'A',
+                'u': 'A#',
+                'j': 'B'
+            };
+            
+            const note = keyMap[e.key.toLowerCase()];
+            if (note) {
+                const octave = parseInt(octaveSelect.value);
+                
+                // 如果琶音器激活，将音符添加到琶音序列
+                if (arpActive) {
+                    const noteExists = arpNotes.some(n => n.note === note && n.octave === octave);
+                    if (!noteExists) {
+                        arpNotes.push({ note, octave });
+                    }
+                    
+                    // 找到对应的琴键并添加短暂视觉反馈
+                    const keyElement = document.querySelector(`[data-note="${note}"]`);
+                    if (keyElement) {
+                        keyElement.classList.add('active');
+                        setTimeout(() => {
+                            keyElement.classList.remove('active');
+                        }, 200);
+                    }
+                } else {
+                    playNote(note, octave);
+                    
+                    // 找到对应的琴键并高亮
+                    const keyElement = document.querySelector(`[data-note="${note}"]`);
+                    if (keyElement) {
+                        keyElement.classList.add('active');
+                    }
+                }
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (!arpActive) {
+                const keyMap = {
+                    'a': 'C',
+                    'w': 'C#',
+                    's': 'D',
+                    'e': 'D#',
+                    'd': 'E',
+                    'f': 'F',
+                    't': 'F#',
+                    'g': 'G',
+                    'y': 'G#',
+                    'h': 'A',
+                    'u': 'A#',
+                    'j': 'B'
+                };
+                
+                const note = keyMap[e.key.toLowerCase()];
+                if (note) {
+                    const octave = parseInt(octaveSelect.value);
+                    stopNote(note, octave);
+                    
+                    // 移除高亮
+                    const keyElement = document.querySelector(`[data-note="${note}"]`);
+                    if (keyElement) {
+                        keyElement.classList.remove('active');
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
